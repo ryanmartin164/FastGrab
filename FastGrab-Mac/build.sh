@@ -18,6 +18,12 @@ APP=build/FastGrab.app
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp .build/release/FastGrab "$APP/Contents/MacOS/FastGrab"
+# Drop the debug map: it lists every build file by full path, which names the builder's home folder.
+strip -S "$APP/Contents/MacOS/FastGrab"
+if strings -a "$APP/Contents/MacOS/FastGrab" | grep -q -e "/Users/" -e "$HOME"; then
+  echo "Stopped: the app still contains a path from this computer." >&2
+  exit 1
+fi
 cp Resources/Info.plist "$APP/Contents/Info.plist"
 cp Resources/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
 # Ad-hoc signature with a fixed designated requirement, so macOS keeps the Screen Recording
