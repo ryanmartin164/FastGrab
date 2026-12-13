@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- The product name appears as "FastGrab" throughout. It is a working name: search and replace it once the new name is chosen. -->
+<title>FastGrab — screenshot, mark up, paste</title>
+<meta name="description" content="A light screenshot tool for Windows and Mac. Press a key, drag a frame, mark it up on the spot, and paste. No editor window. Nothing is uploaded.">
+<meta property="og:title" content="FastGrab — screenshot, mark up, paste">
+<meta property="og:description" content="Press a key, drag a frame, mark it up on the spot, and paste. No editor window. Nothing is uploaded.">
+<meta property="og:image" content="img/overlay.png">
+<link rel="icon" href="img/icon.png">
+<style>
+  :root {
+    --bg: #ffffff; --ink: #14161a; --soft: #5b6470; --line: #e4e7ec; --panel: #f5f7fa;
+    --accent: #0a7aff; --accent-ink: #ffffff; --ok: #1f9d55;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #101216; --ink: #f1f3f6; --soft: #a2abb8; --line: #2a2f38; --panel: #191c22; }
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+         font: 17px/1.55 -apple-system, "Segoe UI", system-ui, Roboto, Helvetica, Arial, sans-serif; }
+  a { color: var(--accent); }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 20px; }
+  header { display: flex; align-items: center; justify-content: space-between; padding: 18px 0; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 19px; text-decoration: none; color: var(--ink); }
+  .brand img { width: 32px; height: 32px; border-radius: 8px; }
+  nav a { margin-left: 20px; color: var(--soft); text-decoration: none; font-size: 15px; }
+  nav a:hover { color: var(--ink); }
+  .hero { text-align: center; padding: 48px 0 24px; }
+  h1 { font-size: clamp(34px, 6vw, 58px); line-height: 1.08; margin: 0 0 16px; letter-spacing: -0.02em; }
+  h1 span { color: var(--accent); }
+  .lead { font-size: clamp(18px, 2.4vw, 21px); color: var(--soft); max-width: 640px; margin: 0 auto 26px; }
+  .buttons { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .btn { display: inline-block; padding: 13px 22px; border-radius: 10px; font-weight: 600; text-decoration: none;
+         background: var(--accent); color: var(--accent-ink); border: 1px solid var(--accent); }
+  .btn.ghost { background: transparent; color: var(--ink); border-color: var(--line); }
+  .btn.soon { opacity: .75; cursor: default; }
+  .note { font-size: 14px; color: var(--soft); margin-top: 12px; }
+  .shot { margin: 36px auto 0; border-radius: 14px; overflow: hidden; border: 1px solid var(--line);
+          box-shadow: 0 18px 50px rgba(0,0,0,.14); }
+  .shot img { display: block; width: 100%; height: auto; }
+  section { padding: 56px 0; border-top: 1px solid var(--line); }
+  h2 { font-size: clamp(26px, 3.6vw, 34px); margin: 0 0 10px; letter-spacing: -0.01em; }
+  .sub { color: var(--soft); max-width: 680px; margin: 0 0 28px; }
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .step { background: var(--panel); border-radius: 12px; padding: 22px; }
+  .num { display: inline-flex; width: 30px; height: 30px; border-radius: 50%; background: #ff2d21; color: #fff;
+         font-weight: 700; align-items: center; justify-content: center; margin-bottom: 10px; }
+  .step h3, .feat h3 { margin: 0 0 6px; font-size: 18px; }
+  .step p, .feat p { margin: 0; color: var(--soft); font-size: 16px; }
+  .feats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 26px 28px; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 34px; align-items: center; }
+  .ticks { list-style: none; padding: 0; margin: 0; }
+  .ticks li { padding-left: 28px; position: relative; margin: 10px 0; }
+  .ticks li::before { content: "✓"; position: absolute; left: 0; color: var(--ok); font-weight: 700; }
+  .price { text-align: center; }
+  .price pre { max-width: 760px; margin: 6px auto 18px; padding: 12px 16px; text-align: left; overflow-x: auto;
+               background: var(--panel); border: 1px solid var(--line); border-radius: 10px; font-size: 14px; }
+  .tag { font-size: 54px; font-weight: 800; letter-spacing: -0.02em; margin: 6px 0 0; }
+  .tag small { font-size: 18px; font-weight: 500; color: var(--soft); }
+  details { border-bottom: 1px solid var(--line); padding: 14px 0; }
+  summary { font-weight: 600; cursor: pointer; }
+  details p { color: var(--soft); margin: 8px 0 0; }
+  footer { border-top: 1px solid var(--line); padding: 26px 0 40px; color: var(--soft); font-size: 14px;
+           display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+  @media (max-width: 800px) {
+    .steps, .feats, .two { grid-template-columns: 1fr; }
+    nav a.hide { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="brand" href="#"><img src="img/icon.png" alt="">FastGrab</a>
+    <nav>
+      <a class="hide" href="#how">How it works</a>
+      <a class="hide" href="#private">Privacy</a>
+      <a href="#download">Download</a>
+    </nav>
+  </header>
+
+  <div class="hero">
+    <h1>Screenshot. Mark it up. <span>Paste.</span></h1>
+    <p class="lead">Press one key, drag a frame, point at what matters, and paste it where you were working.
+      No editor window opens. Nothing leaves your computer.</p>
+    <div class="buttons">
+      <a class="btn" href="#download">Download for Windows</a>
+      <a class="btn ghost" href="#download">Download for Mac</a>
+    </div>
+    <p class="note">Free and open source. No subscription. No account.</p>
+    <div class="shot"><img src="img/overlay.png" alt="A screenshot being marked up on screen with numbered steps, a spotlight and an arrow"></div>
+  </div>
+
+  <section id="how">
+    <h2>Three moves, then you are back at work</h2>
+    <p class="sub">Most screenshot tools send you into a separate editor. FastGrab puts the tools round the frame you
+      just drew, so you mark up the screen where it is.</p>
+    <div class="steps">
+      <div class="step"><div class="num">1</div><h3>Press the hotkey</h3><p>The screen freezes and dims. Drag a frame round the part you want.</p></div>
+      <div class="step"><div class="num">2</div><h3>Point at it</h3><p>Arrow, box, text, numbered steps, spotlight, or blur out anything private.</p></div>
+      <div class="step"><div class="num">3</div><h3>Press Enter</h3><p>The picture is on your clipboard. Paste it into an email, chat or document.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Only the tools you reach for</h2>
+    <p class="sub">Enough to make someone look at the right spot. Nothing you have to learn.</p>
+    <div class="feats">
+      <div class="feat"><h3>Numbered steps</h3><p>Click to drop 1, 2, 3. Delete one and the rest renumber.</p></div>
+      <div class="feat"><h3>Spotlight</h3><p>Drag a box and everything outside it goes dark.</p></div>
+      <div class="feat"><h3>Redact</h3><p>Blur an account number or a name too heavily to read back.</p></div>
+      <div class="feat"><h3>Arrows, boxes, pen, marker, text</h3><p>Seven line styles, with a shadow or outline when the background is busy.</p></div>
+      <div class="feat"><h3>Print shapes</h3><p>Lock the frame to 4×6, 5×7, Letter or Tabloid, then print straight from the frame.</p></div>
+      <div class="feat"><h3>Toolbars where you want them</h3><p>Dock them to any side of the frame or float them. They stay put next time.</p></div>
+      <div class="feat"><h3>Change your mind</h3><p>Click any drawing to move it, resize it, recolour it or delete it.</p></div>
+      <div class="feat"><h3>Same area again</h3><p>Open at the last area you captured, for the report you update every week.</p></div>
+      <div class="feat"><h3>Copy, save or print</h3><p>PNG or JPEG. One key each.</p></div>
+    </div>
+  </section>
+
+  <section id="private">
+    <div class="two">
+      <div>
+        <h2>Your screenshots stay yours</h2>
+        <p class="sub">Some free screenshot tools upload your picture to a public web link. Those links can be
+          guessed and browsed by strangers. FastGrab has no upload button, because it has no server.</p>
+        <ul class="ticks">
+          <li>Nothing is uploaded, ever</li>
+          <li>No account and no sign-in</li>
+          <li>No tracking or analytics in the app</li>
+          <li>Works with no internet connection</li>
+        </ul>
+      </div>
+      <div class="shot" style="margin:0"><img src="img/result.png" alt="The finished picture, ready to paste"></div>
+    </div>
+  </section>
+
+  <section id="download" class="price">
+    <h2>Free. Install it in one line.</h2>
+    <p class="sub" style="margin: 8px auto 22px">Windows 10 and 11. macOS 15 or later. Run the same line again to update.</p>
+    <p><b>Windows</b> — paste into PowerShell:</p>
+    <pre><code>irm https://raw.githubusercontent.com/ryanmartin164/FastGrab/main/install.ps1 | iex</code></pre>
+    <p><b>Mac</b> — paste into Terminal:</p>
+    <pre><code>curl -fsSL https://raw.githubusercontent.com/ryanmartin164/FastGrab/main/install.sh | bash</code></pre>
+    <div class="buttons">
+      <a class="btn" href="https://github.com/ryanmartin164/FastGrab/releases/latest">Or download the zip</a>
+      <a class="btn ghost" href="https://github.com/ryanmartin164/FastGrab">Source code on GitHub</a>
+    </div>
+  </section>
+
+  <section>
+    <h2>Questions</h2>
+    <details><summary>Is it really free?</summary><p>Yes. FastGrab is open source under the MIT License. No subscription, no account, no ads.</p></details>
+    <details><summary>Does it upload my screenshots anywhere?</summary><p>No. The picture goes to your clipboard, a file you choose, or your printer. FastGrab never connects to the internet.</p></details>
+    <details><summary>Can it capture a whole scrolling page?</summary><p>No. It captures what is on the screen. Most browsers have a full-page capture built in for that job.</p></details>
+    <details><summary>Does it record video?</summary><p>No. It does one job: a marked-up picture, fast.</p></details>
+    <details><summary>Why does the Mac ask for Screen Recording permission?</summary><p>macOS asks that of every app that takes screenshots. FastGrab uses it only at the moment you press the hotkey.</p></details>
+  </section>
+
+  <footer>
+    <span>© 2026 Ryan Martin · <a href="https://github.com/ryanmartin164/FastGrab">MIT License</a></span>
+    <span><a href="privacy.html">Privacy</a> · <a href="https://github.com/ryanmartin164/FastGrab/issues">Contact</a></span>
+  </footer>
+</div>
+</body>
+</html>

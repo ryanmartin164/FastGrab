@@ -1,0 +1,4 @@
+# Build output. build.sh and scripts/build-tools.sh make all of it again.
+/.build/
+/build/
+/dist/

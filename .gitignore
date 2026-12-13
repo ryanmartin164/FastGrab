@@ -1,0 +1,13 @@
+# Finder's own files. Each folder that builds something lists its build output in its own .gitignore.
+.DS_Store
+
+# Local tooling that is not part of FastGrab: Claude settings and the automatic save job.
+/.claude/
+/scripts/
+
+# Passwords and keys must never go up, so the usual places for them are listed here.
+.env
+.env.*
+*.pem
+*.p12
+*.keychain-db
